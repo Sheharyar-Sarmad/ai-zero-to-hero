@@ -591,5 +591,5 @@ Come ready to think like an attacker *and* a defender.
 - Amazon Bedrock Guardrails documentation
 - Meta LlamaFirewall repository and PromptGuard 2 model card
 
-**Previous:** [Module 01: Threat Modeling](../01_threat_modeling/README.md)
-**Next:** [Module 03: Threat Modeling](../03_rag_and_vector_security/README.md)
+**Previous:** [Module 02: LLM Evaluation & Testing](../02_llm_evaluation_and_testing/README.md)
+**Next:** [Module 04: RAG Architecture & Retrieval Engineering](../../02_rag_engineering_&_evaluation/04_rag_architecture_and_retrieval_engineering/README.md)

@@ -441,8 +441,6 @@ You are ready for the next module if you can answer these without scrolling back
 
 **What is next:** Enough theory. In **Module 02**, we stop describing and start building. You will learn how prompt injection and jailbreaks really work, then design **guardrails** (input rails, output rails, and execution rails) using real frameworks. After that, in the labs, you will attack your own pipeline and see what survives.
 
-**Next:** [Module 02: Guardrails & Prompt Injection](../02_guardrails_and_injections/README.md)
-
 ---
 
 ## Further Reading
@@ -451,3 +449,5 @@ You are ready for the next module if you can answer these without scrolling back
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org)
 - [MITRE ATLAS](https://atlas.mitre.org)
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
+**Next:** [Module 02: LLM Evaluation & Testing](../02_llm_evaluation_and_testing/README.md)
