@@ -19,6 +19,10 @@ Run:
 
 from transformers import AutoTokenizer
 import os 
+from dotenv import load_dotenv
+
+# Load variables from the .env file
+load_dotenv()
 
 # 1. Load a tokenizer
 
