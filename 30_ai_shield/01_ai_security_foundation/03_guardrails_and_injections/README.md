@@ -592,4 +592,4 @@ Come ready to think like an attacker *and* a defender.
 - Meta LlamaFirewall repository and PromptGuard 2 model card
 
 **Previous:** [Module 02: LLM Evaluation & Testing](../02_llm_evaluation_and_testing/README.md)
-**Next:** [Module 04: RAG Architecture & Retrieval Engineering](../../02_rag_engineering_&_evaluation/04_rag_architecture_and_retrieval_engineering/README.md)
+**Next:** [Module 04: RAG Architecture & Retrieval Engineering](../../02_rag_engineering_and_evaluation/04_rag_architecture_and_retrieval/README.md)
