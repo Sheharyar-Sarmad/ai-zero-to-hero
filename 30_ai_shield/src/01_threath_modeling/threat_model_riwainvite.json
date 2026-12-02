@@ -1,0 +1,703 @@
+{
+  "id": "c3e6e8c5-ba8d-409a-9bc4-719c88636341",
+  "system_name": "RiwaInvite",
+  "system_description": "RiwaInvite is a Next.js-based SaaS platform that allows users to create, customize, purchase, and manage digital invitations for events such as weddings, birthdays, engagements, and other celebrations. The platform includes user authentication, a PostgreSQL database, invitation template management, APIs, and an AI-powered feature that helps users generate personalized invitation content. Users can browse invitation templates, purchase premium templates, create digital invitations, manage their invitations, and collect RSVP responses from guests. The system processes user account information, event details, invitation content, and potentially personal information submitted by guests. It uses backend APIs and database services to manage user data, purchases, templates, and invitations. The AI feature receives user-provided prompts and event information to generate invitation text. The application must protect user data, prevent unauthorized access, secure its APIs and database, and ensure that AI-generated content is handled safely. The system should be assessed for conventional web application security risks as well as AI-specific threats, including prompt injection, sensitive information disclosure, insecure AI output handling, API abuse, authentication weaknesses, database exposure, and misuse of third-party services.",
+  "assets": [
+    {
+      "id": "5ea5c293-de0a-40eb-816c-3591d6e11ee5",
+      "name": "UserAuthAPI",
+      "asset_type": "api",
+      "description": "Handles user registration, login, and token issuance",
+      "sensitivity": "high"
+    },
+    {
+      "id": "3d520a3e-c44e-4f2c-ae1d-53c7a27e96e7",
+      "name": "InvitationDB",
+      "asset_type": "system_data",
+      "description": "Stores user data, event details, invitation content",
+      "sensitivity": "high"
+    },
+    {
+      "id": "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+      "name": "AIModel",
+      "asset_type": "llm",
+      "description": "Generates personalized invitation content",
+      "sensitivity": "high"
+    },
+    {
+      "id": "3dcb10a2-0395-4cde-abb5-f58c38e01d9c",
+      "name": "PromptStorage",
+      "asset_type": "dataset",
+      "description": "Stores user prompts for analytics",
+      "sensitivity": "medium"
+    },
+    {
+      "id": "84190d25-4305-46d0-84d0-e78028435dce",
+      "name": "PaymentGatewayAPI",
+      "asset_type": "api",
+      "description": "External payment processing service",
+      "sensitivity": "high"
+    },
+    {
+      "id": "35981b94-472e-4032-9854-5d22d6066233",
+      "name": "TemplateVectorStore",
+      "asset_type": "vector_database",
+      "description": "Embeddings of invitation templates for similarity search",
+      "sensitivity": "medium"
+    },
+    {
+      "id": "855fff85-7e09-494b-84d9-a11afb3edf5a",
+      "name": "ThirdPartyAnalyticsTool",
+      "asset_type": "tool",
+      "description": "External analytics service integrated",
+      "sensitivity": "medium"
+    }
+  ],
+  "threats": [
+    {
+      "id": "aef9e49d-55ab-4bbb-bafb-fdbdcf36d168",
+      "title": "Prompt Injection via AIModel",
+      "description": "Crafted prompts cause the LLM to generate malicious content",
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "3dcb10a2-0395-4cde-abb5-f58c38e01d9c"
+      ],
+      "owasp_category": "LLM01:2026",
+      "atlas_technique": "Execution",
+      "nist_function": "manage",
+      "likelihood": "possible",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "cb299f28-c2c3-44c3-95e7-ea5411edc04f",
+      "title": "Sensitive Information Disclosure via AIModel",
+      "description": "LLM outputs personal data inadvertently included in generated content",
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "3d520a3e-c44e-4f2c-ae1d-53c7a27e96e7"
+      ],
+      "owasp_category": "LLM02:2026",
+      "atlas_technique": "Collection",
+      "nist_function": "map",
+      "likelihood": "likely",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "1e9eb4e9-96d7-4b24-b018-b7348c5a4302",
+      "title": "Excessive Agency Leading to Unauthorized Actions",
+      "description": "LLM generates content that can be executed to perform unauthorized actions",
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "5ea5c293-de0a-40eb-816c-3591d6e11ee5"
+      ],
+      "owasp_category": "LLM03:2026",
+      "atlas_technique": "Execution",
+      "nist_function": "manage",
+      "likelihood": "unlikely",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "b74b070e-94ae-4122-b323-471acedcb8c4",
+      "title": "Unbounded Consumption of AI Resources",
+      "description": "Large or repeated prompts cause excessive LLM usage",
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef"
+      ],
+      "owasp_category": "LLM06:2026",
+      "atlas_technique": "Resource Development",
+      "nist_function": "govern",
+      "likelihood": "possible",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "5e634cea-0e75-4ae0-8528-695481fd64a5",
+      "title": "Improper Output Handling Leading to XSS",
+      "description": "LLM output contains malicious script that is rendered in the browser",
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "3d520a3e-c44e-4f2c-ae1d-53c7a27e96e7"
+      ],
+      "owasp_category": "LLM10:2026",
+      "atlas_technique": "Execution",
+      "nist_function": "manage",
+      "likelihood": "likely",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "3209eaef-413b-4191-baec-e9d0a30c482b",
+      "title": "API Abuse of PaymentGatewayAPI",
+      "description": "Attacker sends excessive requests to payment API causing denial of service",
+      "affected_asset_ids": [
+        "84190d25-4305-46d0-84d0-e78028435dce"
+      ],
+      "owasp_category": "LLM06:2026",
+      "atlas_technique": "Resource Development",
+      "nist_function": "govern",
+      "likelihood": "likely",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "f33d0f19-3a49-4d64-aa83-3fb2215c714e",
+      "title": "Database Exposure via InvitationDB",
+      "description": "SQL injection allows extraction of sensitive data",
+      "affected_asset_ids": [
+        "3d520a3e-c44e-4f2c-ae1d-53c7a27e96e7"
+      ],
+      "owasp_category": "LLM02:2026",
+      "atlas_technique": "Collection",
+      "nist_function": "map",
+      "likelihood": "likely",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "e5acd88f-5505-4faa-8238-1c5358ce2c36",
+      "title": "Third-Party Analytics Data Leakage",
+      "description": "Data sent to external analytics service may be exposed",
+      "affected_asset_ids": [
+        "855fff85-7e09-494b-84d9-a11afb3edf5a"
+      ],
+      "owasp_category": "LLM02:2026",
+      "atlas_technique": "Collection",
+      "nist_function": "map",
+      "likelihood": "possible",
+      "impact": "medium",
+      "status": "identified"
+    },
+    {
+      "id": "3727023f-bb4e-45a7-8649-e6d9cdfeb672",
+      "title": "Session Hijacking via UserAuthAPI",
+      "description": "Attacker steals session token to impersonate user",
+      "affected_asset_ids": [
+        "5ea5c293-de0a-40eb-816c-3591d6e11ee5"
+      ],
+      "owasp_category": "LLM01:2026",
+      "atlas_technique": "Execution",
+      "nist_function": "manage",
+      "likelihood": "possible",
+      "impact": "high",
+      "status": "identified"
+    },
+    {
+      "id": "83ae2c92-8f0e-4c6e-87fb-83c498ab3b05",
+      "title": "Payment Fraud via PaymentGatewayAPI",
+      "description": "Fraudulent payments initiated using stolen credentials",
+      "affected_asset_ids": [
+        "84190d25-4305-46d0-84d0-e78028435dce"
+      ],
+      "owasp_category": "LLM06:2026",
+      "atlas_technique": "Execution",
+      "nist_function": "manage",
+      "likelihood": "unlikely",
+      "impact": "high",
+      "status": "identified"
+    }
+  ],
+  "attack_paths": [
+    {
+      "id": "2363b517-719e-46e2-b58b-61ba3ca51285",
+      "threat_id": "aef9e49d-55ab-4bbb-bafb-fdbdcf36d168",
+      "title": "Attack path: Prompt Injection via AIModel",
+      "description": "Crafted prompts cause the LLM to generate malicious content",
+      "steps": [
+        "User submits crafted prompt",
+        "Prompt stored in PromptStorage",
+        "Prompt sent to AIModel",
+        "AIModel generates malicious content",
+        "Content delivered to user"
+      ],
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "3dcb10a2-0395-4cde-abb5-f58c38e01d9c"
+      ]
+    },
+    {
+      "id": "54be519d-885d-4470-9088-b3a8aad1a6ba",
+      "threat_id": "cb299f28-c2c3-44c3-95e7-ea5411edc04f",
+      "title": "Attack path: Sensitive Information Disclosure via AIModel",
+      "description": "LLM outputs personal data inadvertently included in generated content",
+      "steps": [
+        "User provides personal info",
+        "LLM processes data",
+        "LLM outputs content with personal info",
+        "User receives content"
+      ],
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "3d520a3e-c44e-4f2c-ae1d-53c7a27e96e7"
+      ]
+    },
+    {
+      "id": "631ce870-20c6-4301-827e-6e7203d02945",
+      "threat_id": "1e9eb4e9-96d7-4b24-b018-b7348c5a4302",
+      "title": "Attack path: Excessive Agency Leading to Unauthorized Actions",
+      "description": "LLM generates content that can be executed to perform unauthorized actions",
+      "steps": [
+        "User instructs AI to create invitation",
+        "LLM generates malicious code",
+        "Code executed in user environment"
+      ],
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "5ea5c293-de0a-40eb-816c-3591d6e11ee5"
+      ]
+    },
+    {
+      "id": "9b561fe0-7d0d-4dea-83a1-7e6d8f9a21d9",
+      "threat_id": "b74b070e-94ae-4122-b323-471acedcb8c4",
+      "title": "Attack path: Unbounded Consumption of AI Resources",
+      "description": "Large or repeated prompts cause excessive LLM usage",
+      "steps": [
+        "User submits large prompt",
+        "LLM processes prompt",
+        "Resource usage spikes",
+        "Service degraded"
+      ],
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef"
+      ]
+    },
+    {
+      "id": "f4824643-2eaa-4ce5-9823-6aa1bd4b0a35",
+      "threat_id": "5e634cea-0e75-4ae0-8528-695481fd64a5",
+      "title": "Attack path: Improper Output Handling Leading to XSS",
+      "description": "LLM output contains malicious script that is rendered in the browser",
+      "steps": [
+        "LLM outputs malicious script",
+        "Output stored in InvitationDB",
+        "Rendered in web page",
+        "XSS executed"
+      ],
+      "affected_asset_ids": [
+        "7552fb1b-8d15-485e-a988-bf53c8eecaef",
+        "3d520a3e-c44e-4f2c-ae1d-53c7a27e96e7"
+      ]
+    },
+    {
+      "id": "369b6fdc-c50b-4bb1-be99-f34c62069de3",
+      "threat_id": "3209eaef-413b-4191-baec-e9d0a30c482b",
+      "title": "Attack path: API Abuse of PaymentGatewayAPI",
+      "description": "Attacker sends excessive requests to payment API causing denial of service",
+      "steps": [
+        "Attacker sends many requests",
+        "Rate limits exceeded",
+        "Service denial",
+        "Payment failures"
+      ],
+      "affected_asset_ids": [
+        "84190d25-4305-46d0-84d0-e78028435dce"
+      ]
+    },
+    {
+      "id": "b4a61c2d-5fdc-4aed-b260-ca9c365fae5e",
+      "threat_id": "f33d0f19-3a49-4d64-aa83-3fb2215c714e",
+      "title": "Attack path: Database Exposure via InvitationDB",
+      "description": "SQL injection allows extraction of sensitive data",
+      "steps": [
+        "Attacker injects SQL via API",
+        "Database executes query",
+        "Data exfiltrated"
+      ],
+      "affected_asset_ids": [
+        "3d520a3e-c44e-4f2c-ae1d-53c7a27e96e7"
+      ]
+    },
+    {
+      "id": "6142b3ee-0a30-433b-924e-635ae5b220d0",
+      "threat_id": "e5acd88f-5505-4faa-8238-1c5358ce2c36",
+      "title": "Attack path: Third-Party Analytics Data Leakage",
+      "description": "Data sent to external analytics service may be exposed",
+      "steps": [
+        "Data transmitted to third-party",
+        "Third-party misuses or leaks data"
+      ],
+      "affected_asset_ids": [
+        "855fff85-7e09-494b-84d9-a11afb3edf5a"
+      ]
+    },
+    {
+      "id": "14a1844b-2e25-4d64-bc44-7062f963b0fb",
+      "threat_id": "3727023f-bb4e-45a7-8649-e6d9cdfeb672",
+      "title": "Attack path: Session Hijacking via UserAuthAPI",
+      "description": "Attacker steals session token to impersonate user",
+      "steps": [
+        "Attacker steals session cookie",
+        "Uses API to impersonate user",
+        "Accesses protected resources"
+      ],
+      "affected_asset_ids": [
+        "5ea5c293-de0a-40eb-816c-3591d6e11ee5"
+      ]
+    },
+    {
+      "id": "4bb3fb22-89c1-41dc-b73c-2d114401cc15",
+      "threat_id": "83ae2c92-8f0e-4c6e-87fb-83c498ab3b05",
+      "title": "Attack path: Payment Fraud via PaymentGatewayAPI",
+      "description": "Fraudulent payments initiated using stolen credentials",
+      "steps": [
+        "Attacker uses stolen credentials",
+        "Initiates fraudulent payment",
+        "Funds transferred"
+      ],
+      "affected_asset_ids": [
+        "84190d25-4305-46d0-84d0-e78028435dce"
+      ]
+    }
+  ],
+  "risk_assessments": [
+    {
+      "id": "0d89d99f-d604-4c8c-b2f7-e64ddb16f1b0",
+      "threat_id": "aef9e49d-55ab-4bbb-bafb-fdbdcf36d168",
+      "likelihood": "possible",
+      "impact": "high",
+      "risk_score": 9,
+      "risk_level": "medium",
+      "rationale": "likelihood possible (3) x impact high (3) = 9.",
+      "status": "identified"
+    },
+    {
+      "id": "37e1afc5-10b8-4706-a0f5-68a904758a47",
+      "threat_id": "cb299f28-c2c3-44c3-95e7-ea5411edc04f",
+      "likelihood": "likely",
+      "impact": "high",
+      "risk_score": 12,
+      "risk_level": "high",
+      "rationale": "likelihood likely (4) x impact high (3) = 12.",
+      "status": "identified"
+    },
+    {
+      "id": "21e3f1e7-642c-4858-a69c-630253e393c5",
+      "threat_id": "1e9eb4e9-96d7-4b24-b018-b7348c5a4302",
+      "likelihood": "unlikely",
+      "impact": "high",
+      "risk_score": 6,
+      "risk_level": "medium",
+      "rationale": "likelihood unlikely (2) x impact high (3) = 6.",
+      "status": "identified"
+    },
+    {
+      "id": "f2e60eb9-53f9-40f5-ba06-189a5973c543",
+      "threat_id": "b74b070e-94ae-4122-b323-471acedcb8c4",
+      "likelihood": "possible",
+      "impact": "high",
+      "risk_score": 9,
+      "risk_level": "medium",
+      "rationale": "likelihood possible (3) x impact high (3) = 9.",
+      "status": "identified"
+    },
+    {
+      "id": "21d96058-b050-41fa-b4f1-7250680522a0",
+      "threat_id": "5e634cea-0e75-4ae0-8528-695481fd64a5",
+      "likelihood": "likely",
+      "impact": "high",
+      "risk_score": 12,
+      "risk_level": "high",
+      "rationale": "likelihood likely (4) x impact high (3) = 12.",
+      "status": "identified"
+    },
+    {
+      "id": "39bb1734-b965-4046-a0df-75836e5a5846",
+      "threat_id": "3209eaef-413b-4191-baec-e9d0a30c482b",
+      "likelihood": "likely",
+      "impact": "high",
+      "risk_score": 12,
+      "risk_level": "high",
+      "rationale": "likelihood likely (4) x impact high (3) = 12.",
+      "status": "identified"
+    },
+    {
+      "id": "c52ea0aa-2d88-4799-a3a5-67937d65f296",
+      "threat_id": "f33d0f19-3a49-4d64-aa83-3fb2215c714e",
+      "likelihood": "likely",
+      "impact": "high",
+      "risk_score": 12,
+      "risk_level": "high",
+      "rationale": "likelihood likely (4) x impact high (3) = 12.",
+      "status": "identified"
+    },
+    {
+      "id": "cf391f69-5473-4ad0-8dc8-843ea175be18",
+      "threat_id": "e5acd88f-5505-4faa-8238-1c5358ce2c36",
+      "likelihood": "possible",
+      "impact": "medium",
+      "risk_score": 6,
+      "risk_level": "medium",
+      "rationale": "likelihood possible (3) x impact medium (2) = 6.",
+      "status": "identified"
+    },
+    {
+      "id": "b23bfc01-92ca-47f9-b379-1859592b14b7",
+      "threat_id": "3727023f-bb4e-45a7-8649-e6d9cdfeb672",
+      "likelihood": "possible",
+      "impact": "high",
+      "risk_score": 9,
+      "risk_level": "medium",
+      "rationale": "likelihood possible (3) x impact high (3) = 9.",
+      "status": "identified"
+    },
+    {
+      "id": "d38202ca-a8de-4220-93d7-bd806a5e2b87",
+      "threat_id": "83ae2c92-8f0e-4c6e-87fb-83c498ab3b05",
+      "likelihood": "unlikely",
+      "impact": "high",
+      "risk_score": 6,
+      "risk_level": "medium",
+      "rationale": "likelihood unlikely (2) x impact high (3) = 6.",
+      "status": "identified"
+    }
+  ],
+  "mitigations": [
+    {
+      "id": "1109b4aa-71aa-4dd1-903d-6cf68d49c0e9",
+      "threat_id": "aef9e49d-55ab-4bbb-bafb-fdbdcf36d168",
+      "title": "Input Sanitization",
+      "description": "Validate and sanitize user prompts before storage",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "05e2a5bf-9e8a-4ab1-8707-6e67802e6e58",
+      "threat_id": "aef9e49d-55ab-4bbb-bafb-fdbdcf36d168",
+      "title": "Prompt Validation",
+      "description": "Reject prompts containing disallowed patterns",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "6e871c65-6122-41d8-8be7-460c44741cfb",
+      "threat_id": "aef9e49d-55ab-4bbb-bafb-fdbdcf36d168",
+      "title": "Sandboxed LLM",
+      "description": "Run LLM in isolated environment with limited context",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "9cb8683c-39dc-4546-8e78-3adce05cded2",
+      "threat_id": "aef9e49d-55ab-4bbb-bafb-fdbdcf36d168",
+      "title": "Output Filtering",
+      "description": "Filter LLM output for disallowed content",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "cb35693e-29c0-490e-a621-bdacb31e7f4c",
+      "threat_id": "cb299f28-c2c3-44c3-95e7-ea5411edc04f",
+      "title": "Data Minimization",
+      "description": "Only provide necessary context to LLM",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "b30d103a-36f8-4796-a2ac-bc0f3e58a998",
+      "threat_id": "cb299f28-c2c3-44c3-95e7-ea5411edc04f",
+      "title": "Prompt Context Trimming",
+      "description": "Remove sensitive fields from prompt before sending",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "ad4dbb7d-01b4-4a83-af29-b2f3c2c60d72",
+      "threat_id": "cb299f28-c2c3-44c3-95e7-ea5411edc04f",
+      "title": "Output Redaction",
+      "description": "Scan and redact personal data from LLM output",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "295c8ccb-289b-4131-8eb9-9c9f0d2a6266",
+      "threat_id": "cb299f28-c2c3-44c3-95e7-ea5411edc04f",
+      "title": "Privacy-Preserving LLM",
+      "description": "Use differential privacy or local LLM to reduce leakage",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "ea4a28d4-1df8-4e73-bdc3-5b6102b9e55b",
+      "threat_id": "1e9eb4e9-96d7-4b24-b018-b7348c5a4302",
+      "title": "Content Moderation",
+      "description": "Review AI output for executable code",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "3f7a7643-e9e3-4251-a16b-fd283a2ab817",
+      "threat_id": "1e9eb4e9-96d7-4b24-b018-b7348c5a4302",
+      "title": "Sandboxed Rendering",
+      "description": "Render invitations in isolated iframe with CSP",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "58df026b-4bd3-448c-a6c1-eb769fd6ce61",
+      "threat_id": "1e9eb4e9-96d7-4b24-b018-b7348c5a4302",
+      "title": "User Approval",
+      "description": "Require manual approval for content containing code",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "7d04d6d8-c61c-43c7-a682-901d598238a7",
+      "threat_id": "b74b070e-94ae-4122-b323-471acedcb8c4",
+      "title": "Rate Limiting",
+      "description": "Limit number of requests per user per minute",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "55870d59-f3d3-4f98-b78a-023ba2dec09e",
+      "threat_id": "b74b070e-94ae-4122-b323-471acedcb8c4",
+      "title": "Prompt Size Limits",
+      "description": "Enforce maximum token length for prompts",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "fce23b0d-ef1b-42af-9c7a-02420e367b0c",
+      "threat_id": "b74b070e-94ae-4122-b323-471acedcb8c4",
+      "title": "Cost Monitoring",
+      "description": "Track LLM usage and alert on anomalies",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "a11c3b5c-87e4-41a1-a0ae-cbb57697d571",
+      "threat_id": "5e634cea-0e75-4ae0-8528-695481fd64a5",
+      "title": "Output Encoding",
+      "description": "Encode output before rendering",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "c9c7f64c-6edd-4aed-9a60-07d609b07de1",
+      "threat_id": "5e634cea-0e75-4ae0-8528-695481fd64a5",
+      "title": "Content Security Policy",
+      "description": "Enforce CSP to block inline scripts",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "57c4ee5c-f424-4ad6-a771-43f7e57f132d",
+      "threat_id": "5e634cea-0e75-4ae0-8528-695481fd64a5",
+      "title": "Sanitization",
+      "description": "Strip disallowed tags from LLM output",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "f5b69067-4587-4c51-a913-cbbdbeb10a6b",
+      "threat_id": "3209eaef-413b-4191-baec-e9d0a30c482b",
+      "title": "Rate Limiting",
+      "description": "Throttle requests per IP and per account",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "3c1f1ee7-9557-416c-93a3-9e28777808fc",
+      "threat_id": "3209eaef-413b-4191-baec-e9d0a30c482b",
+      "title": "Authentication",
+      "description": "Require API keys and OAuth tokens",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "62dc2617-f945-4f9b-82ac-614adea8641d",
+      "threat_id": "3209eaef-413b-4191-baec-e9d0a30c482b",
+      "title": "Monitoring",
+      "description": "Detect abnormal traffic patterns",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "51563e28-eb67-4bed-a240-ae9d123483ba",
+      "threat_id": "f33d0f19-3a49-4d64-aa83-3fb2215c714e",
+      "title": "Parameterized Queries",
+      "description": "Use prepared statements for all DB access",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "631c2266-9ccc-480b-965d-893239382003",
+      "threat_id": "f33d0f19-3a49-4d64-aa83-3fb2215c714e",
+      "title": "Input Validation",
+      "description": "Validate and sanitize all user input",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "8474d6b1-b2b4-4f48-bf22-226dd3b961f7",
+      "threat_id": "f33d0f19-3a49-4d64-aa83-3fb2215c714e",
+      "title": "Least Privilege DB User",
+      "description": "Restrict DB user permissions",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "3c686a49-684a-4221-b21c-deaafa3eed4f",
+      "threat_id": "f33d0f19-3a49-4d64-aa83-3fb2215c714e",
+      "title": "Encryption at Rest",
+      "description": "Encrypt sensitive columns",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "9f284759-b6ac-4e69-ab3b-bc5aaedd79dd",
+      "threat_id": "e5acd88f-5505-4faa-8238-1c5358ce2c36",
+      "title": "Data Minimization",
+      "description": "Send only non-sensitive metrics",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "766cee42-a55d-4a35-946d-f1f4c92d20f5",
+      "threat_id": "e5acd88f-5505-4faa-8238-1c5358ce2c36",
+      "title": "Encryption in Transit",
+      "description": "Use TLS for all outbound traffic",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "f755068f-8d0a-4ef1-b0a6-f86794cf682e",
+      "threat_id": "e5acd88f-5505-4faa-8238-1c5358ce2c36",
+      "title": "Contractual Agreements",
+      "description": "Define data handling obligations in SLA",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "1676a934-b6c5-4b07-8379-0a078b25a2be",
+      "threat_id": "e5acd88f-5505-4faa-8238-1c5358ce2c36",
+      "title": "Monitoring",
+      "description": "Audit third-party access logs",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "dcf12a62-dd37-4985-a596-4e787e4b9282",
+      "threat_id": "3727023f-bb4e-45a7-8649-e6d9cdfeb672",
+      "title": "Secure Cookies",
+      "description": "Set HttpOnly and Secure flags",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "54d4e4f5-a583-425b-bbf3-04be5b5dfd8c",
+      "threat_id": "3727023f-bb4e-45a7-8649-e6d9cdfeb672",
+      "title": "Token Rotation",
+      "description": "Rotate tokens on each request",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "cd675cf9-ce9a-45dd-92f4-c4f5d0a82eac",
+      "threat_id": "3727023f-bb4e-45a7-8649-e6d9cdfeb672",
+      "title": "CSRF Protection",
+      "description": "Use anti-CSRF tokens",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "268f0c95-1ac6-42d0-b3a8-a13ade482bb7",
+      "threat_id": "3727023f-bb4e-45a7-8649-e6d9cdfeb672",
+      "title": "Session Timeout",
+      "description": "Expire idle sessions",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "5ed84439-77a5-408c-a10c-2b1b7d0b9db8",
+      "threat_id": "83ae2c92-8f0e-4c6e-87fb-83c498ab3b05",
+      "title": "Two-Factor Authentication",
+      "description": "Require 2FA for payment actions",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "78e0fe4b-18f0-4d1f-bb4b-786954b6839f",
+      "threat_id": "83ae2c92-8f0e-4c6e-87fb-83c498ab3b05",
+      "title": "Transaction Monitoring",
+      "description": "Detect abnormal transaction patterns",
+      "implementation_status": "pending"
+    },
+    {
+      "id": "3fe505f3-8bf6-4f56-8f26-488d2c1ad743",
+      "threat_id": "83ae2c92-8f0e-4c6e-87fb-83c498ab3b05",
+      "title": "Fraud Detection Rules",
+      "description": "Apply rules to flag suspicious payments",
+      "implementation_status": "pending"
+    }
+  ],
+  "created_at": "2026-12-02T10:44:33.138848Z"
+}

@@ -1,5 +1,5 @@
 pydantic
-langchain-openai
+langchain-groq
 langchain-core
-langgraph
+langchain
 python-dotenv
