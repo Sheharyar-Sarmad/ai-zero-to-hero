@@ -1,65 +1,206 @@
-
-## Data refining:
+## Data refining
 
 > Data refining means filtering, sorting, and cleaning raw data to get only the specific, meaningful information you need from a database.
 
 > It uses clauses like WHERE, ORDER BY, DISTINCT, LIMIT, and LIKE to transform messy or large datasets into precise, organized results.
 
-## CLAUSES :
+## Sample table used in examples
 
-## Where
-> Filters rows based on a condition (e.g., WHERE salary > 50000).
+```sql
+CREATE TABLE employees(
+    id SERIAL PRIMARY KEY,
+    fname VARCHAR(50),
+    dept VARCHAR(50),
+    salary INT,
+    hire_date DATE
+);
+```
 
-## Distinct
+---
 
-> Removes duplicate rows from the result (e.g., SELECT DISTINCT dept FROM employees).
+## CLAUSES
 
-## Order By
+## WHERE
+> Filters rows based on a condition (e.g., `WHERE salary > 50000`).
 
-> Sorts results in ascending (ASC) or descending (DESC) order (e.g., ORDER BY salary DESC).
+```sql
+SELECT * FROM employees WHERE salary > 50000;
+```
 
-## Limit
+| Operator | Meaning |
+|----------|---------|
+| `=` | equal |
+| `<>` or `!=` | not equal |
+| `>` `<` `>=` `<=` | comparisons |
+| `BETWEEN a AND b` | within range (inclusive) |
+| `IN (...)` | matches any value in list |
+| `IS NULL` / `IS NOT NULL` | check for empty values |
 
-> Restricts the number of rows returned (e.g., LIMIT 5).
+> Use `IS NULL`, never `= NULL`.
 
-## Like
+## DISTINCT
+> Removes duplicate rows from the result (e.g., `SELECT DISTINCT dept FROM employees`).
 
-> Searches for a pattern in a text column using wildcards (% for any characters, \_ for a single character). (e.g., WHERE name LIKE 'A%').
+```sql
+SELECT DISTINCT dept FROM employees;
+SELECT DISTINCT dept, salary FROM employees;  -- unique combinations
+```
 
+## ORDER BY
+> Sorts results in ascending (ASC) or descending (DESC) order (e.g., `ORDER BY salary DESC`).
 
-## SOME IMPORTANT AND ADVANCE COMMANDS
+## LIMIT
+> Restricts the number of rows returned (e.g., `LIMIT 5`).
 
-**select * from employees**
-**where dept in ('HR','Finance');** <!-- command>
+```sql
+SELECT * FROM employees ORDER BY salary DESC LIMIT 5;           -- top 5 earners
+SELECT * FROM employees ORDER BY id LIMIT 5 OFFSET 10;         -- skip 10, take 5 (pagination)
+```
 
-**where dept = 'HR' or dept = 'Finance';** <!-- command>
+## LIKE
+> Searches for a pattern in a text column using wildcards (`%` for any characters, `_` for a single character) (e.g., `WHERE name LIKE 'A%'`).
 
-**SELECT * FROM employees**
-**WHERE dept = 'IT' AND  SALARY >= 50000;**
+---
 
-## AND , OR difference in sql queries
+## SOME IMPORTANT AND ADVANCED COMMANDS
+
+```sql
+SELECT * FROM employees
+WHERE dept IN ('HR', 'Finance');   -- command
+```
+
+Same result using OR:
+
+```sql
+SELECT * FROM employees
+WHERE dept = 'HR' OR dept = 'Finance';   -- command
+```
+
+```sql
+SELECT * FROM employees
+WHERE dept = 'IT' AND salary >= 50000;
+```
+
+---
+
+## AND, OR difference in SQL queries
 
 **The Difference Between AND and OR in SQL**
 **These are logical operators used in the WHERE clause to combine multiple conditions. The difference is how they filter results.**
 
-## The One-Line Answer:
-> Operator	What It Does
-> AND	        All conditions must be TRUE → results are narrower (more restrictive)
-> OR	        Any condition can be TRUE → results are broader (less restrictive)
+## The One-Line Answer
 
-## ORDER BY 
+| Operator | What It Does |
+|----------|--------------|
+| AND | All conditions must be TRUE, so results are narrower (more restrictive) |
+| OR | Any condition can be TRUE, so results are broader (less restrictive) |
 
-**SELECT * FROM employees ORDER BY fname;** <!-- COMMAND>
--- by defualt its asc to desc
--- If you want to make it desc order than add DESC at the end
+> `AND` is evaluated before `OR`. Use parentheses to be safe:
 
-**SELECT * FROM employees ORDER BY fname DESC;** <!-- command>
+```sql
+SELECT * FROM employees
+WHERE (dept = 'IT' OR dept = 'HR') AND salary > 50000;
+```
+
+Negation with `NOT`:
+
+```sql
+SELECT * FROM employees WHERE NOT dept = 'HR';
+SELECT * FROM employees WHERE dept NOT IN ('HR', 'IT');
+```
+
+---
+
+## ORDER BY
+
+```sql
+SELECT * FROM employees ORDER BY fname;   -- command
+```
+
+- By default it sorts in **ascending (ASC)** order (A to Z, small to large).
+- If you want descending order, add `DESC` at the end.
+
+```sql
+SELECT * FROM employees ORDER BY fname DESC;   -- command
+```
+
+Sort by multiple columns:
+
+```sql
+SELECT * FROM employees ORDER BY dept ASC, salary DESC;
+```
+
+---
 
 ## LIKE
 
-**SELECT * FROM employees WHERE fname LIKE 'A%';** <!-- command> 'A%' this means fname starts from A and % means can contain any type of data no restriction of how much and what types of chars are coming next after A.
-**SELECT * FROM employees WHERE fname LIKE '%a';** <!-- command> '%a' this means fname should conatain any char and no matter how much chars but only ends at 'a'.
-**SELECT * FROM employees WHERE fname LIKE '%i%;** <!-- command> this means get all the data sets which contain i in thier fname.
-**SELECT * FROM employees WHERE dept LIKE '__';** <!-- command> this means get all those data sets which have 2 chars in their dept column.
-**SELECT * FROM employees WHERE dept LIKE '_a%'** <!-- command> this means get those data sets which have _ one char and after it contains 'a' char and after a it can contain anything like any char and any length.
-**SELECT * FROM employees WHERE hire_date::TEXT LIKE '2019%'** <!-- command> this means get all the data set which contain 2019 as hire_date and ::TEXT LIKE means it convert int and non-string to strings
+```sql
+SELECT * FROM employees WHERE fname LIKE 'A%';
+```
+`'A%'` means fname starts with A, and `%` means anything can follow, any number of characters.
+
+```sql
+SELECT * FROM employees WHERE fname LIKE '%a';
+```
+`'%a'` means any characters before, but the value must end with `a`.
+
+```sql
+SELECT * FROM employees WHERE fname LIKE '%i%';
+```
+Gets all rows whose fname contains `i` anywhere.
+
+```sql
+SELECT * FROM employees WHERE dept LIKE '__';
+```
+Gets all rows where dept has exactly 2 characters.
+
+```sql
+SELECT * FROM employees WHERE dept LIKE '_a%';
+```
+Exactly one character first, then `a`, then anything of any length after it.
+
+```sql
+SELECT * FROM employees WHERE hire_date::TEXT LIKE '2019%';
+```
+Gets all rows hired in 2019. `::TEXT` converts a non-string value (like a DATE or INT) to text so `LIKE` can work on it.
+
+### Wildcard Summary
+
+| Pattern | Matches |
+|---------|---------|
+| `'A%'` | starts with A |
+| `'%a'` | ends with a |
+| `'%i%'` | contains i |
+| `'__'` | exactly 2 characters |
+| `'_a%'` | second character is a |
+
+### Case sensitivity
+
+`LIKE` is **case-sensitive** in PostgreSQL. Use `ILIKE` to ignore case:
+
+```sql
+SELECT * FROM employees WHERE fname ILIKE 'a%';   -- matches 'Ali' and 'ahmed'
+```
+
+---
+
+## Clause Order (very important)
+
+```sql
+SELECT DISTINCT dept
+FROM employees
+WHERE salary > 30000
+ORDER BY dept
+LIMIT 5;
+```
+
+Written order: `SELECT` → `FROM` → `WHERE` → `ORDER BY` → `LIMIT`
+
+---
+
+## Key Takeaways
+
+- `WHERE` filters, `DISTINCT` removes duplicates, `ORDER BY` sorts, `LIMIT` restricts
+- `AND` = narrower, `OR` = broader; use parentheses to control order
+- `%` = any number of characters, `_` = exactly one character
+- `ILIKE` for case-insensitive search; `::TEXT` to pattern-match non-text columns

@@ -1,38 +1,37 @@
-
-
 # Next Steps: PostgreSQL → Production
 
 ---
 
 ## Congratulations! 🎉
 
-You've just completed PostgreSQL — the final piece of your data foundation.
+You've just completed PostgreSQL, the final piece of your data foundation.
 
 ---
 
 ## Where You Are in the Journey
-✅ Python (Basic + Advance)
-✅ NumPy, Pandas, Seaborn, Matplotlib
-✅ DSA
-✅ Statistics & Linear Algebra
-✅ Machine Learning (4 Modules)
-✅ PostgreSQL ← You Are Here
-⬜ Linux
-⬜ FastAPI
 
-text
+- ✅ Python (Basic + Advanced)
+- ✅ NumPy, Pandas, Seaborn, Matplotlib
+- ✅ DSA
+- ✅ Statistics & Linear Algebra
+- ✅ Machine Learning (4 Modules)
+- ✅ PostgreSQL ← **You Are Here**
+- ⬜ Linux
+- ⬜ FastAPI
 
 ---
 
 ## Why PostgreSQL Matters Now
 
 You already know:
+
 - **Python** → The language
 - **ML** → The intelligence
 - **Statistics** → The logic
 - **SQL** → The data engine
 
 Now you can:
+
 - Store ML model predictions
 - Build data pipelines
 - Power real applications with databases
@@ -43,12 +42,14 @@ Now you can:
 ## What's Next
 
 ### 14_linux
+
 - Command line mastery
 - Server management
 - Deploying databases
 - Running Python scripts in production
 
 ### 15_fastapi_basics
+
 - Build REST APIs
 - Connect your ML models
 - Serve predictions via endpoints
@@ -68,7 +69,7 @@ You can:
 | Linux | Navigate and control servers |
 | FastAPI | Deploy AI as APIs |
 
-**That's a Data Science!**
+**That's a complete Data Scientist!**
 
 ---
 
