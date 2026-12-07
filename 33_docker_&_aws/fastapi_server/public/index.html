@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Developer Pulse</title>
+
+    <link rel="stylesheet" href="/public/styles.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <span class="badge">FASTAPI + POSTGRESQL</span>
+
+            <h1>Developer <span>Pulse</span></h1>
+
+            <p class="subtitle">
+                Share interesting facts from the world of technology.
+            </p>
+        </header>
+
+
+        <!-- Create Fact -->
+        <section class="card">
+
+            <h2>Share a developer fact</h2>
+
+            <form id="fact-form">
+
+                <textarea
+                    id="fact-input"
+                    placeholder="Write something interesting about programming..."
+                    minlength="5"
+                    maxlength="500"
+                    required
+                ></textarea>
+
+                <button type="submit" id="submit-button">
+                    Publish Fact →
+                </button>
+
+            </form>
+
+            <p id="form-message"></p>
+
+        </section>
+
+
+        <!-- Facts List -->
+        <section class="facts-section">
+
+            <div class="section-header">
+                <h2>Community Facts</h2>
+
+                <button id="refresh-button" class="refresh-button">
+                    Refresh
+                </button>
+            </div>
+
+            <p id="fact-count">Loading facts...</p>
+
+            <div id="facts-container"></div>
+
+        </section>
+
+
+        <!-- API Status -->
+        <footer class="status">
+            <span id="status-dot"></span>
+            <span id="status-text">Checking API...</span>
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        const factForm = document.getElementById("fact-form");
+        const factInput = document.getElementById("fact-input");
+        const factsContainer = document.getElementById("facts-container");
+        const formMessage = document.getElementById("form-message");
+
+        // GET /api/facts
+        async function loadFacts() {
+
+            factsContainer.textContent = "Loading...";
+
+            try {
+
+                const response = await fetch("/api/facts");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load facts");
+                }
+
+                const data = await response.json();
+
+                factsContainer.replaceChildren();
+
+                document.getElementById("fact-count").textContent =
+                    `${data.total} facts shared`;
+
+                if (data.facts.length === 0) {
+                    factsContainer.textContent = "No facts yet. Share the first one!";
+                    return;
+                }
+
+                data.facts.forEach((item) => {
+
+                    const card = document.createElement("article");
+                    card.className = "fact-card";
+
+                    const heading = document.createElement("h3");
+                    heading.textContent = `Fact #${item.id}`;
+
+                    const paragraph = document.createElement("p");
+                    paragraph.textContent = item.fact;
+
+                    const date = document.createElement("small");
+                    date.textContent =
+                        new Date(item.created_at).toLocaleString();
+
+                    card.append(heading, paragraph, date);
+
+                    factsContainer.appendChild(card);
+
+                });
+
+            } catch (error) {
+
+                factsContainer.textContent = "Could not load facts.";
+
+            }
+        }
+
+
+        // POST /api/facts
+        factForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const fact = factInput.value.trim();
+
+            if (!fact) return;
+
+            const button = document.getElementById("submit-button");
+
+            button.disabled = true;
+            button.textContent = "Publishing...";
+
+            formMessage.textContent = "";
+
+            try {
+
+                const response = await fetch("/api/facts", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({ fact })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Could not publish fact");
+                }
+
+                formMessage.textContent = data.message;
+
+                factInput.value = "";
+
+                await loadFacts();
+
+            } catch (error) {
+
+                formMessage.textContent = error.message;
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Publish Fact →";
+
+            }
+
+        });
+
+
+        // GET /api/status
+        async function checkStatus() {
+
+            const statusText = document.getElementById("status-text");
+            const statusDot = document.getElementById("status-dot");
+
+            try {
+
+                const response = await fetch("/api/status");
+
+                if (!response.ok) {
+                    throw new Error("Service unavailable");
+                }
+
+                const data = await response.json();
+
+                statusText.textContent =
+                    `API ${data.status} · Database ${data.database}`;
+
+                statusDot.classList.add("online");
+
+            } catch (error) {
+
+                statusText.textContent = "Service unavailable";
+
+            }
+
+        }
+
+
+        document.getElementById("refresh-button")
+            .addEventListener("click", loadFacts);
+
+        loadFacts();
+        checkStatus();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <div>
+                <p class="eyebrow">EXPRESS.JS</p>
+                <h1>User Management</h1>
+                <p class="subtitle">Create and manage your users.</p>
+            </div>
+
+            <button id="refreshBtn" class="refresh-btn" type="button">
+                Refresh
+            </button>
+        </header>
+
+        <section class="form-card">
+            <h2>Create a new user</h2>
+
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter user's name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="gmail">Gmail address</label>
+                    <input
+                        type="email"
+                        id="gmail"
+                        name="gmail"
+                        placeholder="user@gmail.com"
+                        required
+                    >
+                </div>
+
+                <button id="submitBtn" type="submit" class="submit-btn">
+                    Create User
+                </button>
+
+                <p id="message" class="message" role="status"></p>
+            </form>
+        </section>
+
+        <section class="users-section">
+            <div class="section-header">
+                <div>
+                    <h2>All Users</h2>
+                    <p class="subtitle">Your registered users</p>
+                </div>
+
+                <span id="userCount" class="user-count">0 users</span>
+            </div>
+
+            <div id="usersList" class="users-list">
+                <p class="empty-state">Loading users...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const userForm = document.getElementById("userForm");
+        const usersList = document.getElementById("usersList");
+        const userCount = document.getElementById("userCount");
+        const message = document.getElementById("message");
+        const submitBtn = document.getElementById("submitBtn");
+        const refreshBtn = document.getElementById("refreshBtn");
+
+        // Safely parse JSON or plain-text responses
+        async function parseResponse(response) {
+            const contentType = response.headers.get("content-type") || "";
+
+            if (contentType.includes("application/json")) {
+                return await response.json();
+            }
+
+            return {
+                message: await response.text()
+            };
+        }
+
+        // Fetch and display all users
+        async function getUsers() {
+            usersList.innerHTML =
+                '<p class="empty-state">Loading users...</p>';
+
+            try {
+                const response = await fetch("/all-users");
+
+                const data = await parseResponse(response);
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Failed to fetch users"
+                    );
+                }
+
+                const users = data;
+
+                userCount.textContent =
+                    `${users.length} ${users.length === 1 ? "user" : "users"}`;
+
+                usersList.innerHTML = "";
+
+                if (users.length === 0) {
+                    usersList.innerHTML =
+                        '<p class="empty-state">No users found. Create your first user!</p>';
+                    return;
+                }
+
+                users.forEach((user) => {
+                    const card = document.createElement("article");
+                    card.className = "user-card";
+
+                    const avatar = document.createElement("div");
+                    avatar.className = "avatar";
+                    avatar.textContent =
+                        user.name.charAt(0).toUpperCase();
+
+                    const details = document.createElement("div");
+                    details.className = "user-details";
+
+                    const name = document.createElement("h3");
+                    name.textContent = user.name;
+
+                    const email = document.createElement("p");
+                    email.textContent = user.gmail;
+
+                    details.append(name, email);
+
+                    const id = document.createElement("span");
+                    id.className = "user-id";
+                    id.textContent = `#${user.id}`;
+
+                    card.append(avatar, details, id);
+
+                    usersList.appendChild(card);
+                });
+
+            } catch (error) {
+                usersList.innerHTML =
+                    '<p class="empty-state error">Could not load users. Is your server running?</p>';
+
+                userCount.textContent = "Unavailable";
+            }
+        }
+
+        // Create a new user
+        userForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const gmail = document.getElementById("gmail").value.trim();
+
+            message.textContent = "";
+            message.className = "message";
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Creating...";
+
+            try {
+                const response = await fetch("/create-user", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded"
+                    },
+
+                    body: new URLSearchParams({
+                        name,
+                        gmail
+                    })
+                });
+
+                const data = await parseResponse(response);
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Could not create user"
+                    );
+                }
+
+                message.textContent =
+                    `User "${data.name}" created successfully!`;
+
+                message.classList.add("success");
+
+                userForm.reset();
+
+                await getUsers();
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.classList.add("error");
+
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Create User";
+            }
+        });
+
+        // Refresh users manually
+        refreshBtn.addEventListener("click", getUsers);
+
+        // Load users when the page opens
+        getUsers();
+    </script>
+
+</body>
+</html>
