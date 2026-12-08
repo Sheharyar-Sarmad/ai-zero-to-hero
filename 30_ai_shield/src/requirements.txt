@@ -1,8 +1,0 @@
-pydantic
-langchain-groq
-langchain-core
-langchain
-python-dotenv
-transformers
-sentence_transformers
-sklearn
