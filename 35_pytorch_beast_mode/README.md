@@ -1,4 +1,4 @@
-# 35 · PyTorch — Mastering the Framework
+# 35 · PyTorch Beast Mode: From Computational Foundations to Intelligence at Scale
 
 > **Module 35 of [ai-zero-to-hero](https://github.com/Sheharyar-Sarmad/ai-zero-to-hero)**
 > An advanced-beginner to intermediate **PyTorch engineering** course for people who already understand Deep Learning.
